@@ -32,11 +32,7 @@ impl ScamScore {
 
     /// Build a score. The value is clamped to 0.00..=1.00. NaN becomes 0.00.
     pub fn new(value: f32) -> Self {
-        if value.is_nan() {
-            Self(0.0)
-        } else {
-            Self(value.clamp(0.0, 1.0))
-        }
+        Self(clamp_unit(value))
     }
 
     /// The raw value.
@@ -141,11 +137,7 @@ pub struct PhotoTrust(f32);
 impl PhotoTrust {
     /// Build a Photo Trust value, clamped to 0.00..=1.00.
     pub fn new(value: f32) -> Self {
-        if value.is_nan() {
-            Self(0.0)
-        } else {
-            Self(value.clamp(0.0, 1.0))
-        }
+        Self(clamp_unit(value))
     }
 
     /// No photo or no shared photo: 1.00.
