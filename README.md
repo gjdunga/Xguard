@@ -10,6 +10,8 @@ XGuard v2 is under construction. The spec and tickets are in `.scratch/xguard-v2
 
 ## Build and test
 
+The Windows build needs the MSVC build tools and Perl on `PATH` (the vendored OpenSSL in SQLCipher builds with it).
+
 ```sh
 cargo build
 cargo test
