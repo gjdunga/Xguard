@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 
-Dependencies: 02, 03, 04.
+Dependencies: 02, 03, 04. (Ticket 16 already provides `data/notable_people.csv`.)
 
 ## Goal
 
@@ -28,13 +28,14 @@ Learn rules from AI scores and manage the Notable Person List CSV.
 - Starter data comes from Wikidata; see ticket 16 for `data/notable_people.csv` and the SPARQL query.
 - CSV import/export: UTF-8, header `name,aliases`, aliases joined by `|`. Import merges: new names added, existing updated by name, duplicates skipped. Export writes full list.
 - Starter list fetch: `ListSource` trait `fetch(&self, url) -> Result<String, String>`; real impl uses ureq GET on the raw GitHub URL from settings (default `https://raw.githubusercontent.com/gjdunga/Xguard/main/data/notable_people.csv`). On failure keep last good copy in DB; if none exists, create an empty list. Refresh cycle setting (Daily/Weekly/Monthly/Never) checked against `last_refreshed_at` in settings using injected clock trait.
-- `data/notable_people.csv`: small starter file with common generic aliases like `official`, `support` are NOT names — include a few real public figure entries only as placeholders clearly marked? Keep it a valid empty-header CSV plus 2-3 known names (e.g. "Elon Musk", "Taylor Swift") as starters.
+- The starter `data/notable_people.csv` comes from ticket 16 (Wikidata, 5,731 names). Do not replace it with placeholder data.
+- CSV check test `tests/notable_csv.rs`: the committed `data/notable_people.csv` parses with the importer, has the header `name,aliases`, no empty names, and no duplicate names ignoring case.
 
 ## Done when
 
-- Tests: clean_text cases; learned rule create/update newest wins; lookup matches cleaned text; CSV import/export round-trip with aliases; duplicates skipped; refresh success updates list; refresh failure keeps old list; first-run failure creates blank list; Nothing uploaded anywhere.
-- `cargo test` passes for `tests/learned.rs` and `tests/notable.rs`.
+- Tests: clean_text cases; learned rule create/update newest wins; lookup matches cleaned text; CSV import/export round-trip with aliases; duplicates skipped; refresh success updates list; refresh failure keeps old list; first-run failure creates blank list; whole-word matching ("Banks" matches "Tyra Banks", not "Banksy"); committed CSV check passes; nothing uploaded anywhere.
+- `cargo test` passes for `tests/learned.rs`, `tests/notable.rs`, and `tests/notable_csv.rs`.
 
 ## Files owned
 
-`src/scoring/clean.rs`, `src/scoring/learned.rs`, `src/scoring/notable.rs`, `data/notable_people.csv`, `tests/learned.rs`, `tests/notable.rs`.
+`src/scoring/clean.rs`, `src/scoring/learned.rs`, `src/scoring/notable.rs`, `tests/learned.rs`, `tests/notable.rs`, `tests/notable_csv.rs`.

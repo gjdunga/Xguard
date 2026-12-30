@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 
-Dependencies: 01.
+Dependencies: 01, 03.
 
 ## Goal
 
@@ -17,7 +17,7 @@ Implement ADR 0004 and the storage half of ADR 0006.
   - Passphrase state: `None` (key file protected only by DPAPI), `Set` (key file needs passphrase too).
 - `src/store/mod.rs`: open SQLCipher database with `PRAGMA key = ...` (raw key pragma), `PRAGMA foreign_keys = ON`, WAL if compatible with SQLCipher build.
 - `src/store/migrations.rs`: `PRAGMA user_version`; ordered migration list; run in one transaction; before migrating copy db to `xguard.db.bak`; on failure restore backup and return error. `schema_version()` helper.
-- `src/store/schema.rs` (v1 of v2): tables `settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)`, `secrets(name TEXT PRIMARY KEY, value BLOB NOT NULL)`, `messages`, `senders`, `rules` (source: builtin|learned|tactic), `notable_people(name, aliases)`, `photo_hashes`, `provider_calls` or cost table, `costs(item, micros, at)`, `whitelist(username)`, `photos(sha256, phash, media_key)`. Align column names with ticket 03's types. Keep timestamps as UTC ISO-8601 text.
+- `src/store/schema.rs` (v1 of v2): tables `settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)`, `secrets(name TEXT PRIMARY KEY, value BLOB NOT NULL)`, `messages`, `senders`, `rules` (source: builtin|learned|tactic), `notable_people(name, aliases)`, `photo_hashes`, `provider_calls` or cost table, `costs(item, micros, at)`, `whitelist(username)`, `photos(sha256, phash, media_key)`. Align column names with the types in `src/domain.rs` (from ticket 03). Keep timestamps as UTC ISO-8601 text.
 - `src/store/settings.rs`: typed get/set for settings rows (JSON values), including thresholds, provider mode, log settings, update repo, list refresh cycle, image fetch mode, shared-photo penalties, caps.
 - `src/store/secrets.rs`: get/set/delete secret by name (X token, refresh token, provider keys); never log values.
 - `src/store/maintenance.rs`: `check_database()` runs `PRAGMA integrity_check`; `repair()` reindexes and drops broken review rows, returns a report; `wipe_all(app_dirs, protector)` deletes db, backups, key file, logs after explicit confirm flag.

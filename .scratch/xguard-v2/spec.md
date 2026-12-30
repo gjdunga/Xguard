@@ -10,7 +10,7 @@ Rebuild XGuard as a Windows desktop GUI app in Rust. It reads incoming X direct 
 
 - `GLOSSARY.md` — domain terms. Use these words in code and UI.
 - `docs/adr/0001`..`0008` — accepted decisions.
-- This spec and tickets 01–14.
+- This spec and tickets 01–16.
 
 ## Hard rules
 
@@ -40,8 +40,8 @@ Rebuild XGuard as a Windows desktop GUI app in Rust. It reads incoming X direct 
 ## Ticket order and parallel work
 
 01 must land first (Cargo, layout, app_dir, icons, license, authors).
-After 01, these can run in parallel: 02 (store), 03 (domain + scoring math), 13 (logger).
-Then: 04 (scoring rules) needs 03. 05 (learned rules + notable list) needs 02+03. 06 (AI providers) needs 03. 07 (X client) needs 03. 14 (tests/CI) can start after 01.
-Then: 08 (engine) needs 02+03+04+06+07. 09 (photos) needs 02+07. 12 (updates + migrations UI) needs 02+06. 10 (GUI) needs all UI-facing pieces but can build tabs against traits early. 11 (headless + CLI) needs 02+08.
+After 01, these can run in parallel: 03 (domain), 13 (logger).
+Then: 02 (store) needs 03. 04 (scoring rules) needs 03. 06 (AI providers) needs 03. 07 (X client) needs 03. 14 (tests/CI) can start after 01. 16 (notable CSV) is already built.
+Then: 05 (learned rules + notable list) needs 02+03+04. 08 (engine) needs 02+03+04+05+06+07. 09 (photos) needs 02+07. 12 (updates) needs 02. 10 (GUI) needs all UI-facing pieces but can build tabs against traits early. 11 (headless + CLI) needs 02+08+10. 15 (remove v1) needs 02+03+04+06+07+08. 14 finally gates all.
 
 Each ticket lists its Dependencies, Files it owns, and Done when.
