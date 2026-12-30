@@ -1,0 +1,22 @@
+[package]
+name = "xguard"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Automated X DM responder with scam triage (Rust + SQLite + Freebuff)"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+name = "xguard"
+path = "src/lib.rs"
+
+[[bin]]
+name = "xguard"
+path = "src/main.rs"
+
+[dependencies]
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "3", features = ["json"] }
