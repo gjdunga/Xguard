@@ -33,9 +33,6 @@ impl FakeX {
         x
     }
 
-    fn set_profile(&self, id: &str, profile: SenderProfile) {
-        self.profiles.borrow_mut().insert(id.to_string(), profile);
-    }
 }
 
 impl XApi for FakeX {
@@ -128,6 +125,42 @@ fn dry_run_drafts_but_sends_nothing_and_does_not_use_the_cap() {
     assert_eq!(r.replied, 4);
     assert_eq!(r.held, 0);
     assert_eq!(store.replies_sent_to("u1").unwrap(), 0);
+    // No send happened, so only the real read costs are billed.
+    assert_eq!(r.cost_micros, 4 * cost::READ_DM_EVENT + cost::READ_USER);
+}
+
+struct FailSendX(FakeX);
+
+impl XApi for FailSendX {
+    fn poll_messages(&self) -> Result<Vec<IncomingMessage>, String> {
+        self.0.poll_messages()
+    }
+    fn get_profile(&self, sender_id: &str) -> Result<SenderProfile, String> {
+        self.0.get_profile(sender_id)
+    }
+    fn send_reply(&self, _conversation_id: &str, _text: &str) -> Result<String, String> {
+        Err("rate limited".into())
+    }
+    fn block_user(&self, user_id: &str) -> Result<(), String> {
+        self.0.block_user(user_id)
+    }
+}
+
+#[test]
+fn failed_send_holds_the_sender_and_does_not_bill_the_send() {
+    let x = FailSendX(FakeX::with(vec![
+        msg("e1", "u1", "hello"),
+        msg("e2", "u2", "hello"),
+    ]));
+    let mut store = Store::open_in_memory().unwrap();
+    let r = Engine::new(&x, &FixedDrafter("reply"), &mut store, cfg(false))
+        .run_cycle()
+        .unwrap();
+
+    assert_eq!(r.replied, 0);
+    assert_eq!(r.held, 2);
+    assert_eq!(r.cost_micros, 2 * cost::READ_DM_EVENT + 2 * cost::READ_USER);
+    assert_eq!(store.review_queue().unwrap().len(), 2);
 }
 
 #[test]

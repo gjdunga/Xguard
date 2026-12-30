@@ -139,7 +139,9 @@ impl<'a> Engine<'a> {
                     .mark_opt_out(&msg.sender_id)
                     .map_err(|e| format!("store error: {e}"))?;
                 let ack = RulesDrafter::default().templates.opt_out_ack.clone();
-                self.send_or_record(&msg, &ack, "rules", &mut report)?;
+                if let Err(e) = self.send_or_record(&msg, &ack, "rules", &mut report) {
+                    self.failed(&msg, &e, &mut report)?;
+                }
                 report.opted_out += 1;
                 continue;
             }
@@ -164,8 +166,11 @@ impl<'a> Engine<'a> {
             match decide(allowlisted, &scoring, replies_so_far, &self.cfg.policy) {
                 Decision::Reply => {
                     let text = self.draft_safe(&msg)?;
-                    self.send_or_record(&msg, &text.text, &text.via, &mut report)?;
-                    report.replied += 1;
+                    if let Err(e) = self.send_or_record(&msg, &text.text, &text.via, &mut report) {
+                        self.failed(&msg, &e, &mut report)?;
+                    } else {
+                        report.replied += 1;
+                    }
                 }
                 Decision::OptOut => {
                     // decide() does not return OptOut today; opt-out is handled above.
@@ -181,16 +186,25 @@ impl<'a> Engine<'a> {
                     report.held += 1;
                 }
                 Decision::BlockAndIgnore => {
+                    let mut blocked = Ok(());
                     if !self.cfg.dry_run {
-                        self.api
-                            .block_user(&msg.sender_id)
-                            .map_err(|e| format!("block failed: {e}"))?;
+                        blocked = self.api.block_user(&msg.sender_id);
                     }
-                    self.add_cost("block-user", cost::BLOCK_USER, &mut report)?;
-                    self.store
-                        .mark_blocked(&msg.sender_id)
-                        .map_err(|e| format!("store error: {e}"))?;
-                    report.blocked += 1;
+                    match blocked {
+                        Ok(()) => {
+                            if !self.cfg.dry_run {
+                                self.add_cost("block-user", cost::BLOCK_USER, &mut report)?;
+                            }
+                            self.store
+                                .mark_blocked(&msg.sender_id)
+                                .map_err(|e| format!("store error: {e}"))?;
+                            report.blocked += 1;
+                        }
+                        Err(e) => {
+                            // Do not mark the sender blocked when the X call failed.
+                            self.failed(&msg, &format!("block failed: {e}"), &mut report)?;
+                        }
+                    }
                 }
             }
         }
@@ -227,6 +241,17 @@ impl<'a> Engine<'a> {
         }
     }
 
+    /// A send or block call failed. Hold the sender for review so a human sees it.
+    /// The message is already stored, so a later poll will not retry it.
+    fn failed(&mut self, msg: &IncomingMessage, err: &str, report: &mut CycleReport) -> Result<(), String> {
+        eprintln!("warning: {} for sender {}: {err}", msg.event_id, msg.sender_id);
+        self.store
+            .mark_review(&msg.sender_id)
+            .map_err(|e| format!("store error: {e}"))?;
+        report.held += 1;
+        Ok(())
+    }
+
     fn send_or_record(
         &mut self,
         msg: &IncomingMessage,
@@ -238,8 +263,9 @@ impl<'a> Engine<'a> {
             self.api
                 .send_reply(&msg.conversation_id, text)
                 .map_err(|e| format!("send failed: {e}"))?;
+            // Only a real send costs money.
+            self.add_cost("send-dm", cost::SEND_DM, report)?;
         }
-        self.add_cost("send-dm", cost::SEND_DM, report)?;
         self.store
             .record_reply(&msg.sender_id, text, via, self.cfg.dry_run)
             .map_err(|e| format!("store error: {e}"))?;
