@@ -24,7 +24,8 @@ Learn rules from AI scores and manage the Notable Person List CSV.
 
 `src/scoring/notable.rs`:
 
-- `NotablePerson { name, aliases: Vec<String> }` (case-insensitive match on name and aliases in display name and handle).
+- `NotablePerson { name, aliases: Vec<String> }`. Match on whole words, case-insensitive, in the display name and handle. Not substrings: "Banks" matches "Tyra Banks" but not "Banksy". Ignore names of 2 characters or fewer.
+- Starter data comes from Wikidata; see ticket 16 for `data/notable_people.csv` and the SPARQL query.
 - CSV import/export: UTF-8, header `name,aliases`, aliases joined by `|`. Import merges: new names added, existing updated by name, duplicates skipped. Export writes full list.
 - Starter list fetch: `ListSource` trait `fetch(&self, url) -> Result<String, String>`; real impl uses ureq GET on the raw GitHub URL from settings (default `https://raw.githubusercontent.com/gjdunga/Xguard/main/data/notable_people.csv`). On failure keep last good copy in DB; if none exists, create an empty list. Refresh cycle setting (Daily/Weekly/Monthly/Never) checked against `last_refreshed_at` in settings using injected clock trait.
 - `data/notable_people.csv`: small starter file with common generic aliases like `official`, `support` are NOT names — include a few real public figure entries only as placeholders clearly marked? Keep it a valid empty-header CSV plus 2-3 known names (e.g. "Elon Musk", "Taylor Swift") as starters.

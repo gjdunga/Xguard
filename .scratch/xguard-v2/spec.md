@@ -15,7 +15,7 @@ Rebuild XGuard as a Windows desktop GUI app in Rust. It reads incoming X direct 
 ## Hard rules
 
 - Language: Rust only. License GPL-3.0-only. Authors: "Gabriel Dungan <gjdunga@gmail.com>", "DunganSoft Technologies <support@dstaftn.net>".
-- Commits must be PGP signed by Gabriel's key. Commits use the Codebuff footer.
+- Commits must be PGP signed by Gabriel's key. No AI attribution in commits, code, docs, or credits. Authors are only Gabriel J. Dungan and DunganSoft Technologies.
 - Secrets never go in logs, report packs, CSV exports, or git.
 - Every external boundary (X API, AI providers, DPAPI, GitHub, clock) has a trait so tests use fakes. Tests never touch the network.
 - Plain, simple English in UI text and docs.

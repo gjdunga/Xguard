@@ -1,0 +1,76 @@
+# XGuard Notable Person List — Wikidata Query Service (https://query.wikidata.org/)
+# Run each query separately (the combined query times out), export CSV, then
+# merge with data/tools/merge_notable.py. Data license: CC0 (Wikidata).
+# People: humans in six occupations with at least 50 Wikipedia language links.
+
+# --- actors (Q33999) ---
+SELECT ?name (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) WHERE {
+  ?item wdt:P31 wd:Q5 ; wdt:P106 wd:Q33999 ; wikibase:sitelinks ?links .
+  FILTER(?links >= 50)
+  ?item rdfs:label ?name . FILTER(LANG(?name) = "en")
+  OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias) = "en") }
+}
+GROUP BY ?item ?name
+ORDER BY LCASE(?name)
+
+# --- politicians (Q82955) ---
+SELECT ?name (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) WHERE {
+  ?item wdt:P31 wd:Q5 ; wdt:P106 wd:Q82955 ; wikibase:sitelinks ?links .
+  FILTER(?links >= 50)
+  ?item rdfs:label ?name . FILTER(LANG(?name) = "en")
+  OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias) = "en") }
+}
+GROUP BY ?item ?name
+ORDER BY LCASE(?name)
+
+# --- singers (Q177220) ---
+SELECT ?name (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) WHERE {
+  ?item wdt:P31 wd:Q5 ; wdt:P106 wd:Q177220 ; wikibase:sitelinks ?links .
+  FILTER(?links >= 50)
+  ?item rdfs:label ?name . FILTER(LANG(?name) = "en")
+  OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias) = "en") }
+}
+GROUP BY ?item ?name
+ORDER BY LCASE(?name)
+
+# --- musicians (Q639669) ---
+SELECT ?name (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) WHERE {
+  ?item wdt:P31 wd:Q5 ; wdt:P106 wd:Q639669 ; wikibase:sitelinks ?links .
+  FILTER(?links >= 50)
+  ?item rdfs:label ?name . FILTER(LANG(?name) = "en")
+  OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias) = "en") }
+}
+GROUP BY ?item ?name
+ORDER BY LCASE(?name)
+
+# --- athletes (Q2066131) ---
+SELECT ?name (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) WHERE {
+  ?item wdt:P31 wd:Q5 ; wdt:P106 wd:Q2066131 ; wikibase:sitelinks ?links .
+  FILTER(?links >= 50)
+  ?item rdfs:label ?name . FILTER(LANG(?name) = "en")
+  OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias) = "en") }
+}
+GROUP BY ?item ?name
+ORDER BY LCASE(?name)
+
+# --- filmmakers (Q10800557) ---
+SELECT ?name (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) WHERE {
+  ?item wdt:P31 wd:Q5 ; wdt:P106 wd:Q10800557 ; wikibase:sitelinks ?links .
+  FILTER(?links >= 50)
+  ?item rdfs:label ?name . FILTER(LANG(?name) = "en")
+  OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias) = "en") }
+}
+GROUP BY ?item ?name
+ORDER BY LCASE(?name)
+
+# --- organizations: companies, nonprofits, agencies, parties, banks, sports clubs,
+#     universities, airlines, broadcasters, charities, enterprises (60+ links) ---
+SELECT ?name (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) WHERE {
+  VALUES ?type { wd:Q4830453 wd:Q783794 wd:Q163740 wd:Q327333 wd:Q891723 wd:Q192283 wd:Q7278 wd:Q22687 wd:Q43229 wd:Q476028 wd:Q3918 wd:Q46970 wd:Q1254874 wd:Q708676 wd:Q161726 wd:Q6881511 }
+  ?item wdt:P31 ?type ; wikibase:sitelinks ?links .
+  FILTER(?links >= 60)
+  ?item rdfs:label ?name . FILTER(LANG(?name) = "en")
+  OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias) = "en") }
+}
+GROUP BY ?item ?name
+ORDER BY LCASE(?name)
