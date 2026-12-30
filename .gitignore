@@ -1,5 +1,10 @@
 /target
 *.db
 *.db-journal
+*.db.bak
+*.db-wal
+*.db-shm
+*.key
 .env
 /reports
+reports/

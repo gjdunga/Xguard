@@ -1,9 +1,13 @@
 [package]
 name = "xguard"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Automated X DM responder with scam triage (Rust + SQLite + Freebuff)"
+description = "Windows tray app that reads X DMs, scores scams, replies with AI, and blocks scammers"
+authors = [
+    "Gabriel Dungan <gjdunga@gmail.com>",
+    "DunganSoft Technologies <support@dstaftn.net>",
+]
 license = "GPL-3.0-only"
 publish = false
 
@@ -16,7 +20,22 @@ name = "xguard"
 path = "src/main.rs"
 
 [dependencies]
-rusqlite = { version = "0.44", features = ["bundled"] }
+anyhow = "1"
+argon2 = "0.5"
+directories = "6"
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+image = "0.25"
+log = "0.4"
+pgp = { version = "0.17", default-features = false }
+png = "0.18"
+rusqlite = { version = "0.44", features = ["bundled-sqlcipher-vendored-openssl"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
+single-instance = "0.3"
+thiserror = "2"
+tray-icon = { version = "0.29", default-features = false }
 ureq = { version = "3", features = ["json"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_Security_Cryptography", "Win32_Foundation"] }
